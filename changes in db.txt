@@ -1,0 +1,56 @@
+CREATE TABLE chat_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT NOT NULL,
+    sender_type ENUM('student','admin') NOT NULL,
+    message TEXT NULL,
+    file_path VARCHAR(255) NULL,
+    is_seen TINYINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE chat_online_users (
+    user_id INT,
+    user_type ENUM('student','admin'),
+    last_active DATETIME,
+    PRIMARY KEY(user_id, user_type)
+);
+
+
+-------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS chat_messages;
+DROP TABLE IF EXISTS chat_online_users;
+
+CREATE TABLE chat_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT NOT NULL,
+    sender_type ENUM('student','admin') NOT NULL,
+    message TEXT,
+    file_path VARCHAR(255),
+    is_seen TINYINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL
+);
+
+CREATE TABLE chat_online_users (
+    user_id INT,
+    user_type ENUM('student','admin'),
+    last_active DATETIME,
+    is_typing TINYINT DEFAULT 0,
+    PRIMARY KEY(user_id,user_type)
+);
+
+--------------------------------------------------------------------------
+ALTER TABLE chat_messages 
+ADD COLUMN file_type VARCHAR(50) DEFAULT NULL;
+
+-----------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS chat_online_users (
+    user_id INT NOT NULL,
+    user_type ENUM('student', 'admin') NOT NULL,
+    last_active DATETIME DEFAULT CURRENT_TIMESTAMP,
+    is_typing TINYINT(1) DEFAULT 0,
+    PRIMARY KEY (user_id, user_type)
+);
+
+--------------------------------------------------------------------------

@@ -1,0 +1,190 @@
+ssh -i "10.pem" ubuntu@98.94.118.77
+
+sudo apt update && sudo apt install apache2 mysql-server php libapache2-mod-php php-mysql git -y
+
+cd /var/www/html
+sudo rm index.html
+sudo git clone https://github.com/srinu404/otp.git .
+
+sudo chown -R www-data:www-data /var/www/html
+
+sudo apt update
+sudo apt install mysql-server php php-mysql -y
+
+sudo mysql -e "CREATE DATABASE aws_exam;"
+sudo mysql aws_exam < /var/www/html/aws_exam.sql
+sudo mysql -e "CREATE USER 'srinu_user'@'%' IDENTIFIED BY 'Srinu@123';"
+sudo mysql -e "GRANT ALL PRIVILEGES ON aws_exam.* TO 'srinu_user'@'%';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+cd /var/www/html/config
+sudo nano db.php
+
+Host: 172.31.76.135
+User: srinu_user
+Password: Srinu@123
+Database: aws_exam
+
+
+[change in code]
+$servername = "127.0.0.1";
+$username = "srinu_user";
+$password = "Srinu@123";
+$dbname = "aws_exam";
+[or]
+$conn = mysqli_connect("127.0.0.1", "srinu_user", "Srinu@123", "aws_exam");
+
+------------------------with correct time zone----------------------------
+<?php
+date_default_timezone_set('Asia/Kolkata');
+$conn = mysqli_connect("127.0.0.1", "srinu_user", "Srinu@123", "aws_exam");
+
+if (!$conn) {
+    die("Database connection failed");
+}
+
+mysqli_query($conn, "SET time_zone = '+05:30'");
+?>
+----------------------------------------------------------------------------
+
+sudo systemctl restart apache2
+
+
+
+
+
+/* to change root passwd
+
+sudo MySQL
+USE mysql;
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'YourNewPassword123';
+FLUSH PRIVILEGES;
+EXIT;
+==================
+->Log back in with your new password:
+mysql -u root -p
+
+USE aws_exam;
+ALTER TABLE questions MODIFY COLUMN type ENUM('single', 'multi', 'multiple') DEFAULT 'single';
+EXIT;
+
+sudo killall mysqld
+sudo systemctl start MySQL
+
+*/
+
+
+============
+
+for auto delete result when i delete student
+
+ALTER TABLE students ENGINE=InnoDB;
+ALTER TABLE results ENGINE=InnoDB;
+
+
+ALTER TABLE results
+ADD CONSTRAINT fk_results_student
+FOREIGN KEY (student_id)
+REFERENCES students(id)
+ON DELETE CASCADE;
+
+for auto delete result and answers when i delete student
+
+ALTER TABLE results DROP FOREIGN KEY results_ibfk_1;
+ALTER TABLE answers DROP FOREIGN KEY answers_ibfk_1;
+
+ALTER TABLE results
+ADD CONSTRAINT fk_results_student
+FOREIGN KEY (student_id)
+REFERENCES students(id)
+ON DELETE CASCADE;
+
+ALTER TABLE answers
+ADD CONSTRAINT fk_answers_student
+FOREIGN KEY (student_id)
+REFERENCES students(id)
+ON DELETE CASCADE;
+
+
+======================================
+
+
+TO INCRESE PDF UPLODING SIZE IN SERVER
+Open XAMPP Control Panel
+
+Click Config next to Apache
+
+Select php.ini
+
+Find these lines:
+
+upload_max_filesize
+post_max_size
+max_execution_time
+max_input_time
+
+
+Change them like this:
+
+upload_max_filesize = 200M
+post_max_size = 200M
+max_execution_time = 300
+max_input_time = 300
+
+
+Save file
+sudo systemctl restart apache2
+======================================
+
+
+
+================================================================================================================================================
+Backup complete database from ec2
+================================================================================================================================================
+run this command in ubantu terminal:-
+mysqldump -u srinu_user -p --databases aws_exam --no-tablespaces | sed 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' > compatible_backup.sql
+
+run this command in pc terminal:-
+scp -i "10.pem" ubuntu@98.94.118.77:~/compatible_backup.sql .
+=================================================================================================================================================
+=================================================================================================================================================
+
+
+
+
+
+[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+otp system is made by 
+[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]
+/EXAM (Your Project Root)
+│
+├── config/
+│   └── db.php                # Database connection settings
+│
+├── css/
+│   └── style.css             # Custom styles for your containers
+│
+
+1. Download PHPMailer (The Manual Way)
+Go to the PHPMailer GitHub. https://github.com/PHPMailer/PHPMailer
+Click Code -> Download ZIP.
+Extract it. Look for a folder named src.
+Copy that src folder into your project and rename it to phpmailer
+
+Go to your Google Account Settings.
+Enable 2-Step Verification.
+Search for "App Passwords".
+Create one for "Mail" and "Other (PHP Script)".
+Use that 16-character code in the $mail->Password field. (with out space in passwd)
+
+├── phpmailer/                # The PHPMailer library folder [this file i got from GitHub:- https://github.com/PHPMailer/PHPMailer.git
+│   ├── Exception.php
+│   ├── PHPMailer.php
+│   └── SMTP.php
+│
+├── register.php              # Registration form & OTP sending logic
+├── verify.php                # OTP input & Final database insertion
+├── login.php                 # Student login page
+├── forgot_password.php       # Email input for password reset
+└── verify_password_reset.php # OTP input & Password update logic
+
+[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
